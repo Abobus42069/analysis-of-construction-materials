@@ -5,12 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "construction-materials-pipeline"
 version = "0.2.0"
-description = "Manufacturer evidence and normative document corpus for materials analysis"
+description = "Construction materials collection, source documents and NLP exports"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["lxml>=5,<7", "pypdf>=5,<7"]
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.2,<4"]
+dev = ["ruff==0.17.7"]
 
 [project.scripts]
 materials-pipeline = "materials_pipeline.cli:entrypoint"
@@ -20,4 +22,12 @@ packages = ["materials_pipeline"]
 py-modules = ["parser"]
 
 [tool.setuptools.package-data]
-materials_pipeline = ["schema.sql"]
+materials_pipeline = ["schema.sql", "normative_seeds.json"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+exclude = ["output", "corpus", "validation_live", ".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

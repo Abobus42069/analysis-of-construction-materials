@@ -1,8 +1,14 @@
 .git
+.github
 .venv
-__pycache__
+**/__pycache__
+*.egg-info
+.ruff_cache
+build
+dist
 output
 corpus
 validation_live
 .materials_network
 .env
+*.log

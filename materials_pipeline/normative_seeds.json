@@ -1,0 +1,42 @@
+[
+  {
+    "designation": "ГОСТ 30244-94",
+    "document_type": "ГОСТ",
+    "title": "Материалы строительные. Методы испытаний на горючесть",
+    "url": "https://nav.tn.ru/documents/regulatory/ast_gost_30244_94/",
+    "topics": [
+      "construction",
+      "fire",
+      "foam",
+      "insulation"
+    ],
+    "priority": 3
+  },
+  {
+    "designation": "СанПиН 1.2.3685-21",
+    "document_type": "СанПиН",
+    "title": "Гигиенические нормативы и требования к безопасности факторов среды обитания",
+    "url": "https://nav.tn.ru/documents/regulatory/ast_sanpin_3685_21/",
+    "topics": [
+      "construction",
+      "hygiene",
+      "foam",
+      "insulation",
+      "primers"
+    ],
+    "priority": 2
+  },
+  {
+    "designation": "СП 50.13330.2024",
+    "document_type": "СП",
+    "title": "Тепловая защита зданий",
+    "url": "https://nav.tn.ru/knowledge-base/razdely/energoeffektivnost_2/sp-50-13330-2024-teplovaya-zashchita-zdaniy-/",
+    "topics": [
+      "construction",
+      "thermal",
+      "foam",
+      "insulation"
+    ],
+    "priority": 1
+  }
+]
