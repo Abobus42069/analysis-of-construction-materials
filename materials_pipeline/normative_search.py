@@ -10,6 +10,7 @@ from lxml import html
 from .core import atomic_json, clean, digest, evidence, identity, references
 from .documents import SOURCE_HOSTS, checked_url, download
 from .linked_documents import collect_page
+from .profiles import FOAM
 
 INDEX = "https://nav.tn.ru/documents/regulatory/"
 
@@ -20,9 +21,10 @@ def canonical(text):
 
 def infer_topics(text):
     result = {"construction"}
+    if FOAM.search(text):
+        result.add("foam")
     for key, pattern in [
-        ("foam", r"пен[аыуе]|монтажн"),
-        ("insulation", r"утепл|теплоизол|минеральн|каменн.*ват"),
+        ("insulation", r"пенополистирол|утепл|теплоизол|минеральн|каменн.*ват"),
         ("primers", r"грунтов|краск|лакокрас|кле[йя]"),
         ("fire", r"горюч|пожар"),
         ("hygiene", r"санитар|гигиен"),

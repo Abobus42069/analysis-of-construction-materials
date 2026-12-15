@@ -19,6 +19,13 @@ from materials_pipeline.normative_search import (
 
 
 class SearchTests(unittest.TestCase):
+    def test_foam_topic_requires_foam_name(self):
+        from materials_pipeline.normative_search import infer_topics
+
+        self.assertNotIn("foam", infer_topics("Монтажные перчатки"))
+        self.assertIn("foam", infer_topics("Монтажные пены"))
+        self.assertIn("insulation", infer_topics("Пенополистирол"))
+
     def test_discovery_only_follows_normative_cards_on_allowed_host(self):
         data = '<html><a href="/documents/regulatory/ast_gost_1/">ГОСТ 30244-94 Горючесть</a><a href="https://evil.org/documents/regulatory/ast_x/">ГОСТ 9999-99</a><a href="/catalog/material/">Other</a></html>'.encode()
         rows = discover_candidates(data, "https://nav.tn.ru/documents/regulatory/")
@@ -99,7 +106,11 @@ class BatchTests(unittest.TestCase):
     def test_failure_does_not_stop_remaining_sources_or_export(self):
         with tempfile.TemporaryDirectory() as directory:
             with (
-                patch("parser.main", side_effect=OSError("manufacturer failed")),
+                patch(
+                    "materials_pipeline.batch.CatalogueCollector.collect",
+                    autospec=True,
+                    side_effect=OSError("manufacturer failed"),
+                ),
                 patch(
                     "materials_pipeline.batch.retailer_page",
                     return_value={"listings": [], "errors": [{"error": "HTTP 503"}]},
@@ -124,9 +135,9 @@ class BatchTests(unittest.TestCase):
     def test_category_scope_one_page_and_runs_do_not_share_failed_artifacts(self):
         calls = []
 
-        def catalogue(argv):
-            calls.append(argv)
-            out = Path(argv[argv.index("--out") + 1])
+        def catalogue(collector):
+            calls.append(collector.config)
+            out = collector.config.out
             out.mkdir(parents=True, exist_ok=True)
             (out / "materials.json").write_text(
                 json.dumps({"materials": [], "errors": []}), encoding="utf-8"
@@ -135,7 +146,11 @@ class BatchTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             with (
-                patch("parser.main", side_effect=catalogue),
+                patch(
+                    "materials_pipeline.batch.CatalogueCollector.collect",
+                    autospec=True,
+                    side_effect=catalogue,
+                ),
                 patch("materials_pipeline.batch.retailer_page", return_value={"listings": 0}),
                 patch(
                     "materials_pipeline.batch.search_and_collect",
@@ -145,7 +160,7 @@ class BatchTests(unittest.TestCase):
             ):
                 first = run(self.args(directory))
                 second = run(self.args(directory))
-            self.assertEqual(calls[0][calls[0].index("--max-pages") + 1], "1")
+            self.assertEqual(calls[0].max_pages, 1)
             self.assertNotEqual(first["run_id"], second["run_id"])
             self.assertNotEqual(first["outputs"]["corpus"], second["outputs"]["corpus"])
 

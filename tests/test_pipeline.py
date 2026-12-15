@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import parser
-from materials_pipeline.cli import collect_documents
+from materials_pipeline import catalogue
 from materials_pipeline.core import atomic_json, evidence, references
 from materials_pipeline.documents import (
     Redirects,
@@ -23,6 +23,7 @@ from materials_pipeline.documents import (
     ingest,
 )
 from materials_pipeline.export import export_nlp
+from materials_pipeline.manufacturer_documents import collect_documents
 from materials_pipeline.manufacturers import parse_product
 from materials_pipeline.offers import distance_km, rank_offers, validate_offer
 
@@ -141,13 +142,22 @@ class ManufacturerTests(unittest.TestCase):
                         directory,
                     ],
                 ),
-                patch.object(parser, "fetch", side_effect=[(page1, True), (page2, True)]) as fetch,
-                patch.object(parser, "discover", side_effect=discovery),
-                patch.object(parser, "collect_products") as collect,
+                patch.object(
+                    catalogue, "fetch", side_effect=[(page1, True), (page2, True)]
+                ) as fetch,
+                patch.object(catalogue, "discover", side_effect=discovery),
+                patch.object(catalogue, "collect_products") as collect,
             ):
                 self.assertEqual(parser.main(), 0)
                 self.assertEqual(fetch.call_count, 2)
                 self.assertEqual(collect.call_args.args[0], [URL + "a/", URL + "b/"])
+
+    def test_profile_does_not_confuse_foam_and_other_products(self):
+        for name in ["Пенополистирол", "Монтажные перчатки", "Пеноблок"]:
+            with self.subTest(name=name):
+                data = self.data.replace("Тестовая пена".encode(), name.encode())
+                self.assertIsNone(parse_product(data, URL, "Материалы")["category_profile"])
+        self.assertEqual(self.item["category_profile"], "mounting_foam")
 
     def test_table_evidence_resolves_to_original_fixture(self):
         from lxml import html
@@ -324,7 +334,9 @@ class CorpusTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "materials.json"
             atomic_json(path, {"materials": entries})
-            with patch("materials_pipeline.cli.download", return_value=(data, {})):
+            with patch(
+                "materials_pipeline.manufacturer_documents.download", return_value=(data, {})
+            ):
                 result = collect_documents(path, directory)
             self.assertEqual(len(result["document_ids"]), 1)
             self.assertEqual(len(list((Path(directory) / "links").glob("*.json"))), 2)

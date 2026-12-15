@@ -4,65 +4,44 @@ import argparse
 import json
 from pathlib import Path
 
-from .core import atomic_json, identity
-from .documents import SOURCE_HOSTS, collect_manifest, download, ingest
+from .batch import add_arguments, run
+from .catalogue import DEFAULT_CATEGORY, CatalogueCollector, CatalogueConfig
+from .core import atomic_json, read_json
+from .documents import SOURCE_HOSTS, collect_manifest, ingest
 from .export import export_nlp
+from .manufacturer_documents import collect_documents
 from .offers import rank_offers, validate_offer
 
 
-def read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def catalogue_main(remaining):
+    p = argparse.ArgumentParser(
+        description="Каталог ТЕХНОНИКОЛЬ",
+        epilog="Другие режимы: python parser.py --source domlenta --help; "
+        "python parser.py --source normative --help. Без --source выполняется полный сбор.",
+    )
+    p.add_argument("--category", default=DEFAULT_CATEGORY)
+    p.add_argument("--limit", type=int, default=5, help="Максимум карточек")
+    p.add_argument("--agents", type=int, default=2)
+    p.add_argument("--delay", type=float, default=2, help="Общий интервал запросов, секунды")
+    p.add_argument("--timeout", type=float, default=30)
+    p.add_argument("--task-timeout", type=float, default=90)
+    p.add_argument("--attempts", type=int, default=2)
+    p.add_argument("--out", type=Path, default=Path("output"))
+    p.add_argument("--max-pages", type=int, default=20)
+    p.add_argument(
+        "--refresh", action="store_true", help="Получить страницы заново вместо HTML-кеша"
+    )
+    args = p.parse_args(remaining)
+    try:
+        config = CatalogueConfig.from_args(args)
+    except ValueError as exc:
+        p.error(str(exc))
+    return CatalogueCollector(config).collect()
 
 
-def collect_documents(report_path, root, max_documents=10, refresh=False, progress=None):
-    report = read_json(report_path)
-    errors, ids = [], []
-    for material in report["materials"]:
-        for entry in material.get("documents", [])[:max_documents]:
-            try:
-                if progress:
-                    progress("Документ производителя: " + entry["url"])
-                data, retrieval = download(entry["url"], root, "technonicol", refresh=refresh)
-                doc = ingest(
-                    data,
-                    root,
-                    entry["url"],
-                    metadata={
-                        "title": entry["title"],
-                        "document_type": entry.get("document_type"),
-                        "source_role": "manufacturer",
-                    },
-                    retrieval=retrieval,
-                    progress=progress,
-                )
-                entry.update(download_status="saved", document_id=doc["id"])
-                # A shared instruction can reference multiple materials, without overwriting associations.
-                link_id = identity(material["material_id"], doc["id"])
-                atomic_json(
-                    Path(root) / "links" / (link_id + ".json"),
-                    {
-                        "id": link_id,
-                        "material_id": material["material_id"],
-                        "document_id": doc["id"],
-                        "relation": "linked_by_manufacturer",
-                        "review_status": "unreviewed",
-                        "evidence": entry.get("evidence"),
-                    },
-                )
-                ids.append(doc["id"])
-            except Exception as exc:
-                entry.update(download_status="error", error=type(exc).__name__ + ": " + str(exc))
-                errors.append({"url": entry["url"], "error": entry["error"]})
-    atomic_json(report_path, report)
-    result = {"document_ids": sorted(set(ids)), "errors": errors}
-    atomic_json(Path(root) / "manufacturer_documents_report.json", result)
-    return result
-
-
-def main(argv=None):
+def build_parser():
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="command", required=True)
-    from .batch import add_arguments
 
     add_arguments(commands.add_parser("run", help="Run all configured sources and export NLP data"))
     c = commands.add_parser("catalogue", help="Run the existing multi-process TECHNONICOL crawler")
@@ -164,19 +143,20 @@ def main(argv=None):
     c.add_argument("--agent-id", required=True)
     c.add_argument("--lease-seconds", type=int, default=120)
     c.add_argument("--once", action="store_true")
+    return p
+
+
+def main(argv=None):
+    p = build_parser()
     args = p.parse_args(argv)
     if args.command == "run":
-        from .batch import run
-
         result = run(args)
         return 2 if result["status"] != "complete" else 0
     if args.command == "catalogue":
-        import parser as catalogue
-
         arguments = args.arguments
         if arguments and arguments[0] == "--":
             arguments = arguments[1:]
-        return catalogue.main(["--source", "technonicol"] + arguments)
+        return catalogue_main(arguments)
     if args.command == "documents":
         if args.max_documents < 1:
             p.error("--max-documents must be positive")

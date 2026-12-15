@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,7 +31,6 @@ def identity(*parts):
 def atomic_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    import os
 
     tmp = path.with_name(path.name + "." + str(os.getpid()) + ".tmp")
     tmp.write_text(
@@ -136,3 +136,7 @@ def property_key(label, profile):
         if key in label.lower()
     ]
     return matches[0] if len(set(matches)) == 1 else None
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
