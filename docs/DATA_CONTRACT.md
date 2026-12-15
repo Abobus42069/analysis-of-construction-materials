@@ -56,7 +56,7 @@ NLP создаёт отдельные аннотации со subject_id, predic
 
 ## Продавец и цена
 
-retailer-page создаёт retailer_listings/1.0: названия, доступные цены/валюту, SKU/URL при наличии, retailer claims и evidence. source_role=retailer; matching_status=unmatched. Неизвестные city, store_id, время цены и связи с производителем остаются null. requested_city не подтверждает регион ответа сайта.
+В `retailer_listings/1.0` поле `price` содержит текущую цену в виде десятичной строки. Для карточек Дом Лента доступны также `previous_price`, `sale_unit`, `discount_raw`, `stock_raw` и `pack_size_raw`. Последнее поле содержит одно однозначное указание массы или объёма из названия. Если значение отсутствует, сохраняется `null`. Текст остатка не подтверждает наличие в выбранном магазине. До проверки сохраняются `availability=unknown`, `source_role=retailer` и `matching_status=unmatched`. Город из `requested_city` остаётся параметром запроса.
 
 Это не готовый список offers. Для подтверждённого коммерческого наблюдения нужны retailer SKU, observed_at с timezone, город, цена, валюта, НДС, наличие, pack_quantity, quantity_unit и проверенная связь с material_id/manufacturer_variant_id. Новое observed_at создаёт новое наблюдение, не меняет материал производителя.
 

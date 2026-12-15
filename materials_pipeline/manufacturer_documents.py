@@ -6,7 +6,9 @@ from .core import atomic_json, identity, read_json
 from .documents import download, ingest
 
 
-def collect_documents(report_path, root, max_documents=10, refresh=False, progress=None):
+def collect_documents(
+    report_path, root, max_documents=10, refresh=False, progress=None, *, downloader=None
+):
     report = read_json(report_path)
     errors, ids = [], []
     for material in report["materials"]:
@@ -14,7 +16,9 @@ def collect_documents(report_path, root, max_documents=10, refresh=False, progre
             try:
                 if progress:
                     progress("Документ производителя: " + entry["url"])
-                data, retrieval = download(entry["url"], root, "technonicol", refresh=refresh)
+                data, retrieval = (downloader or download)(
+                    entry["url"], root, "technonicol", refresh=refresh
+                )
                 doc = ingest(
                     data,
                     root,

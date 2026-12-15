@@ -58,12 +58,16 @@ def collect_page(
     refresh=False,
     max_pages=1500,
     progress=None,
+    *,
+    downloader=None,
 ):
     if source == "domlenta":
         raise ValueError("Retailer is not a normative source")
     if max_documents < 1:
         raise ValueError("max_documents must be positive")
-    data, retrieval = download(url, root, source, refresh=refresh, max_bytes=8 * 1024 * 1024)
+    data, retrieval = (downloader or download)(
+        url, root, source, refresh=refresh, max_bytes=8 * 1024 * 1024
+    )
     heading, links = discover_pdfs(data, url, source, match)
     documents = []
     errors = []
@@ -72,7 +76,7 @@ def collect_page(
         try:
             if progress:
                 progress("Загрузка PDF: " + link["url"])
-            raw, meta = download(link["url"], root, source, refresh=refresh)
+            raw, meta = (downloader or download)(link["url"], root, source, refresh=refresh)
             if not raw.startswith(b"%PDF-"):
                 raise ValueError("Linked response is not a PDF")
             role = "manufacturer_hosted_copy" if source == "technonicol" else "source_hosted_copy"

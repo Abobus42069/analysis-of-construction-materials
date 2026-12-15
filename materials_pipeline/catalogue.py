@@ -17,6 +17,7 @@ from lxml import html
 from .core import SCHEMA_VERSION, atomic_json, clean
 from .documents import reserve_slot
 from .manufacturers import class_selector, parse_product
+from .network import request_with_retry
 
 BASE = "https://www.tn.ru"
 DEFAULT_CATEGORY = BASE + "/catalogue/montazhnye-peny/"
@@ -261,7 +262,15 @@ class CatalogueCollector:
             current = queue.popleft()
             if current in visited:
                 continue
-            data, _ = fetch(current, cache, args.delay, args.timeout, args.refresh)
+            data, _ = request_with_retry(
+                fetch,
+                current,
+                cache,
+                args.delay,
+                args.timeout,
+                args.refresh,
+                attempts=args.attempts,
+            )
             visited.add(current)
             title, found, pages = discover(data, current)
             category = category or title

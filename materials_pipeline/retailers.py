@@ -77,6 +77,83 @@ def listing(
     }
 
 
+class DomLentaCard:
+    """Поля одной карточки каталога. Суффиксы CSS-классов зависят от сборки сайта."""
+
+    def __init__(self, node):
+        self.node = node
+
+    def field(self, name):
+        items = self.node.xpath(".//*[@itemprop=$name]", name=name)
+        if not items:
+            return None
+        return items[0].get("content") or items[0].get("href") or clean(items[0].text_content())
+
+    def styled(self, prefix):
+        return self.node.xpath(
+            './/*[contains(concat(" ", normalize-space(@class)), $prefix)]',
+            prefix=" styles_" + prefix + "__",
+        )
+
+    def parse(self, url: str, sha: str) -> dict | None:
+        titles = self.styled("productCard_title")
+        name = self.field("name") or (clean(titles[0].text_content()) if titles else None)
+        if not name:
+            return None
+        href = self.field("url") or (titles[0].get("href") if titles else None)
+        product_url = None
+        if href:
+            try:
+                product_url = checked_url(urljoin(url, href), SOURCE_HOSTS["domlenta"])
+            except ValueError:
+                pass
+
+        prices = self.node.xpath('.//*[@itemprop="price"]')
+        offers = self.node.xpath('.//*[@itemprop="offers"]')
+        ambiguous = len(prices) > 1 or len(offers) > 1
+        price_node = prices[0] if len(prices) == 1 and not ambiguous else None
+        visible = clean(price_node.text_content()) if price_node is not None else ""
+        suffix = re.search(r"₽(?:\s*/\s*([^\s]+))?$", visible)
+        raw = self.field("price") if price_node is not None else None
+        if suffix and not price_node.get("content"):
+            raw = visible[: suffix.start()]
+        currency = self.field("priceCurrency") or ("RUB" if suffix else None)
+        row = listing(
+            name,
+            url,
+            sha,
+            self.node.getroottree().getpath(self.node),
+            clean(" ".join(self.node.itertext())),
+            price_value(raw),
+            currency,
+            self.field("sku"),
+            product_url,
+        )
+        if not row["price"]:
+            row["quality_issues"].append("multiple_offers" if ambiguous else "price_missing")
+        if titles or self.node.get("data-ym-id") == "product-card":
+            old = self.styled("price__cost")
+            discounts = self.styled("discountBadge")
+            stock = [
+                clean(x.text_content())
+                for x in self.styled("badge")
+                if re.fullmatch(r"[\d\s]+шт\.?", clean(x.text_content()), re.I)
+            ]
+            packs = re.findall(r"(?<![\w.,])\d+(?:[.,]\d+)?\s*(?:мл|л|кг|г)\b", name, re.I)
+            row.update(
+                sale_unit=suffix.group(1) if suffix else None,
+                previous_price=price_value(old[0].get("content"))
+                if len(old) == 1 and not ambiguous
+                else None,
+                discount_raw=clean(discounts[0].text_content())
+                if len(discounts) == 1 and not ambiguous
+                else None,
+                stock_raw=stock[0] if len(stock) == 1 else None,
+                pack_size_raw=packs[0] if len(packs) == 1 else None,
+            )
+        return row
+
+
 def parse_html(data, url):
     url = category_url(url)
     sha = digest(data)
@@ -124,38 +201,18 @@ def parse_html(data, url):
                     claims if isinstance(claims, list) else [],
                 )
             )
-    # Standard HTML microdata; no assumed proprietary API or JavaScript execution.
-    for node in tree.xpath('//*[@itemscope and contains(@itemtype,"schema.org/Product")]'):
-
-        def field(name):
-            items = node.xpath(".//*[@itemprop=$name]", name=name)
-            if not items:
-                return None
-            return items[0].get("content") or items[0].get("href") or clean(items[0].text_content())
-
-        name = field("name")
-        if not name:
-            continue
-        product_url = urljoin(url, field("url")) if field("url") else None
-        found.append(
-            listing(
-                name,
-                url,
-                sha,
-                tree.getroottree().getpath(node),
-                clean(node.text_content()),
-                price_value(field("price")),
-                field("priceCurrency"),
-                field("sku"),
-                product_url,
-            )
-        )
+    nodes = tree.xpath(
+        '//*[@data-ym-id="product-card" or (@itemscope and contains(@itemtype,"schema.org/Product"))'
+        ' or contains(concat(" ", normalize-space(@class)), " styles_productCard__")]'
+    )
+    cards = [row for node in nodes if (row := DomLentaCard(node).parse(url, sha))]
+    found = cards + found
     unique = {}
     for row in found:
         unique.setdefault(row["listing_id"], row)
     if not unique:
         raise ValueError(
-            "No Product JSON-LD/microdata found. Page may be blocked, dynamic or use unsupported markup; save browser text and use --text."
+            "No readable product cards found. Page may be blocked, dynamic or use unsupported markup; save browser text and use --text."
         )
     return title, list(unique.values())
 
@@ -195,7 +252,16 @@ def parse_text(data, url):
 
 
 def collect_page(
-    url, root, out, limit=5, html_path=None, text_path=None, refresh=False, requested_city=None
+    url,
+    root,
+    out,
+    limit=5,
+    html_path=None,
+    text_path=None,
+    refresh=False,
+    requested_city=None,
+    *,
+    downloader=None,
 ):
     if limit < 1:
         raise ValueError("limit must be positive")
@@ -213,10 +279,10 @@ def collect_page(
         from urllib.error import HTTPError, URLError
 
         try:
-            data, retrieval = download(
+            data, retrieval = (downloader or download)(
                 url, root, "domlenta", refresh=refresh, max_bytes=8 * 1024 * 1024
             )
-        except (HTTPError, URLError) as exc:
+        except (HTTPError, URLError, TimeoutError, ConnectionError) as exc:
             report = {
                 "source_url": url,
                 "listings": [],

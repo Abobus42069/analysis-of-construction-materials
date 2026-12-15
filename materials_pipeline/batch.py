@@ -2,12 +2,15 @@
 
 import uuid
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 from .catalogue import DEFAULT_CATEGORY, CatalogueCollector, CatalogueConfig
 from .core import SCHEMA_VERSION, atomic_json, now, read_json
+from .documents import download
 from .export import export_nlp
 from .manufacturer_documents import collect_documents
+from .network import request_with_retry
 from .normative_search import search_and_collect
 from .retailers import DEFAULT_DOMLENTA
 from .retailers import collect_page as retailer_page
@@ -87,6 +90,13 @@ class CollectionRun:
 
     def __init__(self, args):
         self.args = args
+        self.downloader = partial(
+            request_with_retry,
+            download,
+            attempts=args.attempts,
+            timeout=args.timeout,
+            delay=args.delay,
+        )
         self.base = args.out.resolve()
         self.run_id = (
             datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
@@ -173,7 +183,14 @@ class CollectionRun:
                     "source": "www.tn.ru",
                     "category_url": args.category,
                     "materials": [],
-                    "errors": [{"error": "Manufacturer collection failed"}],
+                    "errors": [
+                        {
+                            "url": args.category,
+                            "error": self.report["phases"]["technonicol"].get(
+                                "error", "Manufacturer collection failed"
+                            ),
+                        }
+                    ],
                 },
             )
         self.phase(
@@ -188,6 +205,7 @@ class CollectionRun:
                 args.domlenta_text,
                 args.refresh,
                 args.requested_city,
+                downloader=self.downloader,
             ),
         )
         materials = read_json(self.materials_path)
@@ -196,7 +214,12 @@ class CollectionRun:
                 "manufacturer_documents",
                 "[3/5] Документы производителя: загрузка и извлечение текста",
                 lambda: collect_documents(
-                    self.materials_path, self.corpus, args.max_documents, args.refresh, progress=log
+                    self.materials_path,
+                    self.corpus,
+                    args.max_documents,
+                    args.refresh,
+                    progress=log,
+                    downloader=self.downloader,
                 ),
             )
         else:
@@ -208,7 +231,9 @@ class CollectionRun:
         self.phase(
             "normatives",
             "[4/5] Поиск тематических ГОСТ, СП, СанПиН и загрузка PDF",
-            lambda: collect_normatives(args, materials, self.retail_path, self.corpus, self.folder),
+            lambda: collect_normatives(
+                args, materials, self.retail_path, self.corpus, self.folder, self.downloader
+            ),
         )
         self.phase(
             "nlp_export",
@@ -228,12 +253,18 @@ class CollectionRun:
         )
         for name, entry in self.report["phases"].items():
             log("  " + name + ": " + entry["status"])
-        log("NLP: " + str(self.folder / "nlp.jsonl"))
+        for error in self.report["errors"]:
+            log(f"  {error['phase']} {error.get('url', '')} — {error.get('error', 'Ошибка')}")
+        count = self.report["phases"]["nlp_export"].get("result", {}).get("records")
+        if count is not None:
+            log(f"NLP: {count} записей. {self.folder / 'nlp.jsonl'}")
+            if not count:
+                log("Выгрузка пуста. Проверьте ошибки источников перед запуском NLP.")
         log("Указатель последнего запуска: " + str(self.base / "latest.json"))
         return self.report
 
 
-def collect_normatives(args, materials, retail_path, corpus, folder):
+def collect_normatives(args, materials, retail_path, corpus, folder, downloader):
     # Search context comes from this run only. Existing unrelated corpora cannot leak into selection.
     topic_parts = [args.query, materials.get("category_url", "")]
     mentioned = []
@@ -258,4 +289,5 @@ def collect_normatives(args, materials, retail_path, corpus, folder):
         args.refresh,
         args.pdf_max_pages,
         log,
+        downloader=downloader,
     )

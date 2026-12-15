@@ -128,6 +128,8 @@ def search_and_collect(
     refresh=False,
     max_pages=1500,
     progress=None,
+    *,
+    downloader=None,
 ):
     if max_documents < 1 or max_pages < 1:
         raise ValueError("Document and page limits must be positive")
@@ -141,7 +143,7 @@ def search_and_collect(
     try:
         if progress:
             progress("Поиск нормативов: чтение страницы библиотеки")
-        data, retrieval = download(
+        data, retrieval = (downloader or download)(
             INDEX, root, "technonicol", refresh=refresh, max_bytes=8 * 1024 * 1024
         )
         for item in discover_candidates(data, INDEX):
@@ -184,6 +186,7 @@ def search_and_collect(
                 refresh=refresh,
                 max_pages=max_pages,
                 progress=progress,
+                downloader=downloader,
             )
             item["document_ids"] = [d["document_id"] for d in result["documents"]]
             item["download_status"] = "saved" if result["documents"] else "error"

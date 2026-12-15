@@ -123,6 +123,8 @@ class BatchTests(unittest.TestCase):
             ):
                 result = run(self.args(directory))
             self.assertEqual(result["status"], "partial")
+            materials = json.loads(Path(result["outputs"]["materials"]).read_text(encoding="utf8"))
+            self.assertIn("manufacturer failed", materials["errors"][0]["error"])
             self.assertTrue(search.called)
             self.assertEqual(result["phases"]["nlp_export"]["status"], "complete")
             self.assertTrue(Path(result["outputs"]["nlp"]).exists())

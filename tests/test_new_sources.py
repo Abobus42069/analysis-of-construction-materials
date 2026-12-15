@@ -60,6 +60,48 @@ class RetailerTests(unittest.TestCase):
         self.assertEqual(row["matching_status"], "unmatched")
         self.assertEqual(row["claims"][0]["value"], "бетон")
 
+    def test_domlenta_discount_and_regular_card(self):
+        data = """<html><h1>Грунтовки</h1>
+        <div data-ym-id="product-card" itemscope itemtype="http://schema.org/Product">
+          <a itemprop="url" href="/product/primer/1/"></a>
+          <div itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+            <div class="styles_badge__abc"><div>26&nbsp;шт</div></div>
+            <a class="x styles_productCard_title__xyz">Состав 1,9 кг</a>
+            <div class="styles_price__cost__abc" content="1&nbsp;829">1 829 ₽/шт</div>
+            <div class="styles_discountBadge__abc">15%</div>
+            <div itemprop="price" content="1&nbsp;549"><span>1 549</span><span> ₽/шт</span></div>
+          </div>
+        </div>
+        <div class="styles_productCard__changed">
+          <a class="styles_productCard_title__new" href="/product/test/">Состав 5 л</a>
+          <div itemprop="price">690,50 ₽/шт</div>
+        </div></html>""".encode()
+        title, rows = parse_html(data, DEFAULT_DOMLENTA)
+        self.assertEqual(title, "Грунтовки")
+        discounted, regular = rows
+        self.assertEqual(discounted["price"], "1549")
+        self.assertEqual(discounted["previous_price"], "1829")
+        self.assertEqual(discounted["product_url"], "https://domlenta.ru/product/primer/1/")
+        self.assertEqual(discounted["discount_raw"], "15%")
+        self.assertEqual(discounted["stock_raw"], "26 шт")
+        self.assertEqual(discounted["pack_size_raw"], "1,9 кг")
+        self.assertEqual(discounted["availability"], "unknown")
+        self.assertEqual(regular["price"], "690.50")
+        self.assertEqual(regular["currency"], "RUB")
+        self.assertEqual(regular["sale_unit"], "шт")
+        self.assertIsNone(regular["previous_price"])
+
+    def test_domlenta_never_substitutes_crossed_out_price(self):
+        for prices in ["", '<div itemprop="price">100 ₽</div><div itemprop="price">200 ₽</div>']:
+            with self.subTest(prices=prices):
+                card = f"""<div data-ym-id="product-card">
+                    <a class="styles_productCard_title__abc">Грунтовка</a>
+                    <div class="styles_price__cost__abc" content="990">990 ₽</div>
+                    {prices}</div>"""
+                _, rows = parse_html((card + card).encode(), DEFAULT_DOMLENTA)
+                self.assertEqual(len(rows), 1)
+                self.assertIsNone(rows[0]["price"])
+
     def test_microdata(self):
         data = b'<html><h1>Category</h1><div itemscope itemtype="https://schema.org/Product"><b itemprop="name">Test primer</b><meta itemprop="price" content="1500.25"><meta itemprop="priceCurrency" content="RUB"></div></html>'
         rows = parse_html(data, DEFAULT_DOMLENTA)[1]

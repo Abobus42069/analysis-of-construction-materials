@@ -40,6 +40,10 @@ output/combined/
     nlp.jsonl
 ```
 
+При общем запуске `--timeout` задаёт тайм-аут сетевых операций в секундах для всех источников, включая PDF. `--attempts` ограничивает число попыток с учётом первой. При тайм-ауте или временной ошибке HTTP (например, 503) парсер повторяет запрос с задержкой. Для карточек повторяется вся задача рабочего процесса. `--task-timeout` должен превышать `--timeout`.
+
+Если выгрузка содержит 0 записей, проверьте `errors` в `run_report.json`. При недоступности сайта можно заново экспортировать ранее собранные данные с помощью `export-nlp`, указав пути к корпусу и материалам одного предыдущего запуска. Дата сбора данных при этом сохраняется.
+
 Каждый запуск изолирован. `latest.json` указывает на последний отчёт. Отчёт сохраняется после каждого этапа и содержит абсолютные пути, лимиты и ошибки. Корпус по умолчанию также изолирован; `--root` задаёт его базовую папку, внутри которой создаётся каталог запуска.
 
 Код завершения 0 означает отсутствие зарегистрированных ошибок сбора; 2 — частичный результат. HTTP 503 у продавца не останавливает документы, нормативы и экспорт. `complete` не подтверждает качество фактов; `partial` не означает потерю всех результатов. Остановленный вручную запуск может остаться в статусе running.
@@ -60,7 +64,7 @@ python parser.py --source technonicol --limit 5 --max-pages 20 --out output/foam
 python -m materials_pipeline documents --materials output/foam/materials.json --root corpus --max-documents 3
 python -m materials_pipeline export-nlp --root corpus --materials output/foam/materials.json --out output/foam/nlp.jsonl
 
-python parser.py --source domlenta --limit 5
+python parser.py --source domlenta --limit 16 --refresh --out output/domlenta/listings.json
 python parser.py --source domlenta --html path/to/category.html
 python parser.py --source domlenta --text path/to/category.txt
 
