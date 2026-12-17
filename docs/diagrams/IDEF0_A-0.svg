@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="title" font-family="Arial, sans-serif">
+<title id="title">Контекстная диаграмма A-0</title>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#344e66"/></marker></defs>
+<rect width="1400" height="560" fill="#ffffff"/>
+<rect x="435" y="190" width="530" height="178" fill="#eef6ff" stroke="#172a41" stroke-width="2.5"/>
+<text x="700.0" y="268.0" text-anchor="middle" fill="#172a41" font-size="22" font-weight="600">Организовать сбор и обработку</text>
+<text x="700.0" y="295.0" text-anchor="middle" fill="#172a41" font-size="22" font-weight="600">данных о строительных материалах</text>
+<text x="950" y="356" text-anchor="end" fill="#075ea8" font-size="19" font-weight="600">A0</text>
+<text x="500" y="49" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">Регламент сбора</text>
+<text x="500" y="73" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">и расписание</text>
+<path d="M500 93V190" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="700" y="49" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">Правила аренды</text>
+<text x="700" y="73" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">и повторов</text>
+<path d="M700 93V190" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="900" y="49" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">Схема данных</text>
+<text x="900" y="73" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">и критерии качества</text>
+<path d="M900 93V190" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="500" y="475" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">Планировщик</text>
+<text x="500" y="499" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">и очередь</text>
+<path d="M500 438V368" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="700" y="475" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">Агенты</text>
+<text x="700" y="499" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">и адаптеры</text>
+<path d="M700 438V368" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="900" y="475" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">PostgreSQL</text>
+<text x="900" y="499" text-anchor="middle" fill="#172a41" font-size="19" font-weight="400">и хранилище файлов</text>
+<path d="M900 438V368" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="217" y="229" text-anchor="middle" fill="#172a41" font-size="21" font-weight="400">Адреса источников</text>
+<text x="217" y="255" text-anchor="middle" fill="#172a41" font-size="21" font-weight="400">и исходные документы</text>
+<path d="M30 279H435" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="1182" y="207" text-anchor="middle" fill="#172a41" font-size="21" font-weight="400">Данные для ИАС</text>
+<text x="1182" y="233" text-anchor="middle" fill="#172a41" font-size="21" font-weight="400">и история изменений</text>
+<path d="M965 250H1370" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="1182" y="302" text-anchor="middle" fill="#172a41" font-size="21" font-weight="400">Статусы заданий</text>
+<text x="1182" y="328" text-anchor="middle" fill="#172a41" font-size="21" font-weight="400">и отчёт о качестве</text>
+<path d="M965 345H1370" fill="none" stroke="#344e66" stroke-width="2.4" marker-end="url(#tip)"/>
+</svg>

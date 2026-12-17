@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="830" viewBox="0 0 1400 830" role="img" aria-labelledby="title" font-family="Arial, sans-serif">
+<title id="title">Декомпозиция A0</title>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#adbac7"/></marker></defs>
+<rect width="1400" height="830" fill="#0d1117"/>
+<rect x="220" y="145" width="270" height="126" fill="#15263b" stroke="#f0f6fc" stroke-width="2.5"/>
+<text x="355.0" y="197.0" text-anchor="middle" fill="#f0f6fc" font-size="22" font-weight="600">Сформировать</text>
+<text x="355.0" y="224.0" text-anchor="middle" fill="#f0f6fc" font-size="22" font-weight="600">задания</text>
+<text x="475" y="259" text-anchor="end" fill="#79c0ff" font-size="19" font-weight="600">A1</text>
+<text x="355" y="40" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">Регламент сбора</text>
+<text x="355" y="65" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">и расписание</text>
+<path d="M355 85V145" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="355" y="768" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">Планировщик</text>
+<path d="M355 732V271" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<rect x="570" y="337" width="270" height="126" fill="#15263b" stroke="#f0f6fc" stroke-width="2.5"/>
+<text x="705.0" y="389.0" text-anchor="middle" fill="#f0f6fc" font-size="22" font-weight="600">Распределить задания</text>
+<text x="705.0" y="416.0" text-anchor="middle" fill="#f0f6fc" font-size="22" font-weight="600">между агентами</text>
+<text x="825" y="451" text-anchor="end" fill="#79c0ff" font-size="19" font-weight="600">A2</text>
+<text x="705" y="40" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">Правила назначения</text>
+<text x="705" y="65" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">и аренды</text>
+<path d="M705 85V337" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="705" y="768" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">Очередь заданий</text>
+<text x="705" y="793" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">в PostgreSQL</text>
+<path d="M705 732V463" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<rect x="920" y="529" width="270" height="126" fill="#15263b" stroke="#f0f6fc" stroke-width="2.5"/>
+<text x="1055.0" y="581.0" text-anchor="middle" fill="#f0f6fc" font-size="22" font-weight="600">Выполнить задания</text>
+<text x="1055.0" y="608.0" text-anchor="middle" fill="#f0f6fc" font-size="22" font-weight="600">и сохранить данные</text>
+<text x="1175" y="643" text-anchor="end" fill="#79c0ff" font-size="19" font-weight="600">A3</text>
+<text x="1055" y="40" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">Правила повторов</text>
+<text x="1055" y="65" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">и контроля качества</text>
+<path d="M1055 85V529" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="1055" y="768" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">Агенты, адаптеры</text>
+<text x="1055" y="793" text-anchor="middle" fill="#f0f6fc" font-size="20" font-weight="400">и хранилище данных</text>
+<path d="M1055 732V655" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="111" y="158" text-anchor="middle" fill="#f0f6fc" font-size="19" font-weight="400">Адреса источников</text>
+<text x="111" y="182" text-anchor="middle" fill="#f0f6fc" font-size="19" font-weight="400">и документы</text>
+<path d="M20 208H220" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<path d="M490 208H530V400H570" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="514" y="303" text-anchor="end" fill="#f0f6fc" font-size="18" font-weight="400">Задания</text>
+<text x="514" y="326" text-anchor="end" fill="#f0f6fc" font-size="18" font-weight="400">и ссылки</text>
+<path d="M840 400H900V592H920" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="865" y="493" text-anchor="end" fill="#f0f6fc" font-size="18" font-weight="400">Задание, входные</text>
+<text x="865" y="516" text-anchor="end" fill="#f0f6fc" font-size="18" font-weight="400">данные и токен</text>
+<text x="1294" y="511" text-anchor="middle" fill="#f0f6fc" font-size="18" font-weight="400">Данные для ИАС</text>
+<text x="1294" y="534" text-anchor="middle" fill="#f0f6fc" font-size="18" font-weight="400">и история изменений</text>
+<path d="M1190 560H1380" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+<text x="1294" y="593" text-anchor="middle" fill="#f0f6fc" font-size="18" font-weight="400">Статусы заданий</text>
+<text x="1294" y="616" text-anchor="middle" fill="#f0f6fc" font-size="18" font-weight="400">и отчёт о качестве</text>
+<path d="M1190 640H1380" fill="none" stroke="#adbac7" stroke-width="2.4" marker-end="url(#tip)"/>
+</svg>
